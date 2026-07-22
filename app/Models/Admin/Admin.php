@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models\Admin;
+
+use App\Models\Product\Category;
+use App\Models\Product\Product;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class Admin extends Authenticatable
+{
+    use Notifiable;
+    protected $fillable = [
+        'name',
+        'email',
+        'phone',
+        'password',
+    ];
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+    public function categories()
+    {
+        return $this->hasMany(Category::class, 'created_by');
+    }
+    public function reviewedProducts()
+    {
+        return $this->hasMany(Product::class, 'reviewed_by');
+    }
+}
