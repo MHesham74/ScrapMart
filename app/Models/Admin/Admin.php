@@ -7,8 +7,9 @@ use App\Models\Product\Product;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Tymon\JWTAuth\Contracts\JWTSubject;
 
-class Admin extends Authenticatable
+class Admin extends Authenticatable implements JWTSubject
 {
     use Notifiable;
     protected $fillable = [
@@ -28,5 +29,14 @@ class Admin extends Authenticatable
     public function reviewedProducts()
     {
         return $this->hasMany(Product::class, 'reviewed_by');
+    }
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
+    }
+
+    public function getJWTCustomClaims()
+    {
+        return [];
     }
 }
