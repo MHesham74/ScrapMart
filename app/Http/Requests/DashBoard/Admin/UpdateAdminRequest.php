@@ -23,23 +23,22 @@ class UpdateAdminRequest extends FormRequest
      */
     public function rules(): array
     {
-        $adminId = auth()->guard('admin')->id();
+        $adminId = $this->route('admin');
         return [
-            'name'  => ['required', 'string', 'max:255'],
+            'name'  => ['sometimes', 'required', 'string', 'max:255'],
             'email' => [
+                'sometimes',
                 'required',
                 'email',
                 Rule::unique('admins', 'email')->ignore($adminId),
             ],
             'phone' => [
+                'sometimes',
                 'required',
                 'regex:/^01[0125][0-9]{8}$/',
                 Rule::unique('admins', 'phone')->ignore($adminId),
             ],
-            'password' => 'nullable',
-            'string',
-            'min:6',
-            'confirmed',
+            'password' => ['sometimes', 'nullable', 'string', 'min:6', 'confirmed'],
         ];
     }
 }
