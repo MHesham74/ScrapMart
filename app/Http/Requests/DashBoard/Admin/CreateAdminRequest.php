@@ -25,7 +25,7 @@ class CreateAdminRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'phone' => 'required|regex:/^01[0125][0-9]{8}$/|unique:admins,phone',
-            'email' => 'required|string|max:255|unique:admins,email',
+            'email' => 'required|email|max:255|unique:admins,email',
             'password' => 'required|string|min:6|confirmed',
         ];
     }
