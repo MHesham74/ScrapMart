@@ -15,8 +15,9 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = Category::all();
-        $trashedCategories = Category::onlyTrashed()->get();
+        $categories = Category::with('admin')->get();
+
+        $trashedCategories = Category::onlyTrashed()->with('admin')->get();
         return view('dashboard.category.index', ['data' => $categories, 'trashedData' => $trashedCategories]);
     }
 

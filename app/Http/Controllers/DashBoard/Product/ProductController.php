@@ -18,7 +18,7 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $products = Product::with(['images', 'category'])->get();
+        $products = Product::with(['images', 'category', 'user'])->get();
         return view('dashboard.product.index', ['data' => $products]);
     }
 
