@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Admin\AdminController;
 use App\Http\Controllers\Api\Category\CategoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\User\UserAuthController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -27,5 +28,16 @@ Route::prefix('admin')->group(function () {
         Route::post('categories/{id}/restore', [CategoryController::class, 'restore']);
         Route::delete('categories/{id}/force-delete', [CategoryController::class, 'forceDelete']);
         Route::apiResource('categories', CategoryController::class);
+    });
+});
+
+Route::prefix('user')->group(function () {
+    Route::post('register', [UserAuthController::class, 'register']);
+    Route::post('resend-otp', [UserAuthController::class, 'resendOtp']);
+    Route::post('verify-otp', [UserAuthController::class, 'verifyOtp']);
+    Route::post('login', [UserAuthController::class, 'login']);
+
+    Route::middleware('auth:user-api')->group(function () {
+        Route::post('logout', [UserAuthController::class, 'logout']);
     });
 });
