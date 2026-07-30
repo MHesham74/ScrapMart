@@ -23,13 +23,13 @@ class UpdateProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'        => 'required|string|max:255',
-            'description' => 'required|string',
-            'price'       => 'required|numeric|min:0',
-            'quantity'    => 'required|integer|min:1',
-            'unit'        => 'required|string|max:50',
-            'category_id' => 'required|exists:categories,id',
-            'images'      => 'nullable|array|min:1',
+            'name'        => 'sometimes|required|string|max:255',
+            'description' => 'sometimes|required|string',
+            'price'       => 'sometimes|required|numeric|min:0',
+            'quantity'    => 'sometimes|required|integer|min:1',
+            'unit'        => 'sometimes|required|string|max:50',
+            'category_id' => 'sometimes|required|exists:categories,id',
+            'images'      => 'sometimes|nullable|array|min:1',
             'images.*'    => 'image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
