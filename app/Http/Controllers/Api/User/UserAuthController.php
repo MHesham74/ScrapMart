@@ -101,4 +101,11 @@ class UserAuthController extends Controller
 
         return $this->successResponse(null, 'Logged out successfully.', 200);
     }
+
+    public function profile(Request $request)
+    {
+        $user = $request->user();
+
+        return $this->successResponse($user, 'User profile retrieved successfully');
+    }
 }

@@ -2,10 +2,13 @@
 
 use App\Http\Controllers\Api\Admin\AdminAuthController;
 use App\Http\Controllers\Api\Admin\AdminController;
+use App\Http\Controllers\Api\Admin\AdminPackageController;
 use App\Http\Controllers\Api\Admin\AdminProductController;
 use App\Http\Controllers\Api\Category\CategoryController;
+use App\Http\Controllers\Api\Payment\PaymentController;
 use App\Http\Controllers\Api\Product\ProductController;
 use App\Http\Controllers\Api\User\UserAuthController;
+use App\Http\Controllers\Api\User\UserPackageController;
 use App\Http\Controllers\Api\User\UserProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +43,10 @@ Route::prefix('admin')->group(function () {
         Route::post('products/{product}/reject', [AdminProductController::class, 'reject']);
         Route::delete('products/{product}/force-delete', [AdminProductController::class, 'force']);
         Route::apiResource('products', AdminProductController::class)->only(['index', 'show', 'destroy']);
+
+        // Package managment
+        Route::post('packages/{package}/toggle-active', [AdminPackageController::class, 'toggleActive']);
+        Route::apiResource('packages', AdminPackageController::class);
     });
 });
 
@@ -55,8 +62,18 @@ Route::prefix('user')->group(function () {
     // Protected User Routes
     Route::middleware('auth:user-api')->group(function () {
         Route::post('logout', [UserAuthController::class, 'logout']);
-
+        Route::get('profile', [UserAuthController::class, 'profile']);
         // User Products CRUD
         Route::apiResource('products', UserProductController::class);
+
+        // packages 
+        Route::get('packages', [UserPackageController::class, 'index']);
+        Route::post('checkout', [PaymentController::class, 'checkout']);
+
+        // unlock product
+        Route::post('unlock/{product}', [UserProductController::class, 'unlock']);
     });
 });
+
+Route::get('payment/callback', [PaymentController::class, 'callback']);
+Route::post('payment/webhook', [PaymentController::class, 'webhook']);
