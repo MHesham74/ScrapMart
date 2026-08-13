@@ -79,4 +79,9 @@ class User extends Authenticatable implements JWTSubject
     {
         return [];
     }
+
+    public function unlockedProducts()
+    {
+        return $this->belongsToMany(Product::class, 'product_unlocks')->withTimestamps();
+    }
 }
