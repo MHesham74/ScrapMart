@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product\Product;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
+use App\Http\Resources\ProductResource;
 
 class ProductController extends Controller
 {
@@ -15,12 +16,12 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $products = Product::with('images', 'category:id,name', 'user:id,name,city,region')
+        $products = Product::with('images', 'category:id,name', 'user')
             ->where('status', 'approved')
             ->latest()
             ->paginate(15);
 
-        return $this->successResponse($products, 'products retrevied successfully', 200);
+        return $this->successResponse(ProductResource::collection($products), 'products retrevied successfully', 200);
     }
 
     /**
@@ -36,7 +37,7 @@ class ProductController extends Controller
      */
     public function show(string $id)
     {
-        $product = Product::with(['images', 'category', 'user:id,name,city,region'])
+        $product = Product::with(['images', 'category', 'user'])
             ->where('status', 'approved')
             ->find($id);
 
@@ -44,7 +45,7 @@ class ProductController extends Controller
             return $this->errorResponse('Product not found or not available.', null, 404);
         }
 
-        return $this->successResponse($product, 'Product details retrieved successfully.');
+        return $this->successResponse(new ProductResource($product), 'Product details retrieved successfully.');
     }
 
     /**
