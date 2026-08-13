@@ -16,6 +16,7 @@ class Product extends Model
         'quantity',
         'unit',
         'price',
+        'unlock_cost',
         'status',
         'user_id',
         'category_id',
@@ -37,5 +38,9 @@ class Product extends Model
     public function images()
     {
         return $this->hasMany(Image::class);
+    }
+    public function unlockedByUsers()
+    {
+        return $this->belongsToMany(User::class, 'product_unlocks')->withTimestamps();
     }
 }

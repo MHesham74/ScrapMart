@@ -7,10 +7,13 @@ use App\Http\Requests\Dashboard\Product\CreateProductRequest;
 use App\Http\Requests\Dashboard\Product\UpdateProductRequest;
 use App\Models\Product\Image;
 use App\Models\Product\Product;
+use App\Models\Product\Category;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Http\Resources\ProductResource;
 
 class UserProductController extends Controller
 {
@@ -25,7 +28,7 @@ class UserProductController extends Controller
             ->latest()
             ->paginate(10);
 
-        return $this->successResponse($products, "Prodcuts retrieved successfully");
+        return $this->successResponse(ProductResource::collection($products), "Prodcuts retrieved successfully");
     }
 
     /**
@@ -35,6 +38,9 @@ class UserProductController extends Controller
     {
         $validatedData = $request->validated();
         $validatedData['user_id'] = Auth::id();
+
+        $category = Category::findOrFail($validatedData['category_id']);
+        $validatedData['unlock_cost'] = $validatedData['quantity'] * $category->coin_factor;
 
         $product = Product::create($validatedData);
         if ($request->hasFile('images')) {
@@ -77,6 +83,12 @@ class UserProductController extends Controller
 
         $validatedData = $request->validated();
 
+        $categoryId = $validatedData['category_id'] ?? $product->category_id;
+        $quantity = $validatedData['quantity'] ?? $product->quantity;
+
+        $category = Category::findOrFail($categoryId);
+        $validatedData['unlock_cost'] = $quantity * $category->coin_factor;
+
         $product->update($validatedData);
 
         if ($request->hasFile('images')) {
@@ -115,5 +127,35 @@ class UserProductController extends Controller
         $product->delete();
 
         return $this->successResponse(null, 'Product deleted successfully.');
+    }
+
+    public function unlock(Product $product)
+    {
+        $user = Auth::user();
+
+        if ($user->id == $product->user_id) {
+            return $this->errorResponse('You can not unlock your own product');
+        }
+
+        if ($user->unlockedProducts()->where('product_id', $product->id)->exists()) {
+            return $this->errorResponse('You have unlocked this product before');
+        }
+
+        if ($user->coins < $product->unlock_cost) {
+            return $this->errorResponse('Insufficient coins. Please recharge your wallet.', null, 402);
+        }
+
+        try {
+            DB::transaction(function () use ($user, $product) {
+                $user->decrement('coins', $product->unlock_cost);
+
+                $user->unlockedProducts()->attach($product->id);
+            });
+
+            $product->load(['images', 'category', 'user']);
+            return $this->successResponse(new ProductResource($product), 'Product unlocked successfully.');
+        } catch (\Exception $e) {
+            return $this->errorResponse('An error occurred while unlocking the product.', null, 500);
+        }
     }
 }
