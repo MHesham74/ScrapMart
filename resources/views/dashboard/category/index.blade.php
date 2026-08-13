@@ -45,6 +45,7 @@
                                     <tr>
                                         <th>Id</th>
                                         <th>Category Name</th>
+                                        <th>Coin Factor</th>
                                         <th>Created By</th>
                                         <th>Actions</th>
                                     </tr>
@@ -54,6 +55,7 @@
                                         <tr>
                                             <td>{{ $category->id }}</td>
                                             <td>{{ $category->name }}</td>
+                                            <td>{{ $category->coin_factor }} <i class="mdi mdi-coin text-warning"></i></td>
                                             <td>{{ $category->admin->name ?? 'null' }}</td>
                                             <td>
                                                 <a href="{{ route('category.edit', $category->id) }}"

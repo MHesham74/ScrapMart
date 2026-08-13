@@ -36,6 +36,7 @@ class CategoryController extends Controller
     {
         $category = new Category;
         $category->name = $request->name;
+        $category->coin_factor = $request->coin_factor;
         $category->created_by = auth()->guard('admin')->id();
         $category->save();
         return redirect()->route('category.index')->with(['success' => 'categrory created successfully']);
@@ -65,6 +66,7 @@ class CategoryController extends Controller
     {
         $category = Category::FindOrFail($id);
         $category->name = $request->name;
+        $category->coin_factor = $request->coin_factor;
         $category->save();
 
         return redirect()->route('category.index')->with(['success' => 'category updated successfully']);

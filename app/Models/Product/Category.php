@@ -12,6 +12,7 @@ class Category extends Model
     protected $fillable = [
         'name',
         'created_by',
+        'coin_factor'
     ];
 
     public function admin()
