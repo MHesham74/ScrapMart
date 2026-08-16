@@ -14,13 +14,23 @@ class ProductController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $products = Product::with('images', 'category:id,name', 'user')
-            ->where('status', 'approved')
-            ->latest()
-            ->paginate(15);
 
+        $query = Product::with(['images', 'category:id,name', 'user'])->where('status', 'approved');
+        $query->when($request->category_id, function ($q) use ($request) {
+            return $q->where('category_id', $request->category_id);
+        });
+        $query->when($request->city, function ($q) use ($request) {
+            return $q->whereHas('user', function ($userQuery) use ($request) {
+                return $userQuery->where('city', $request->city);
+            });
+        });
+        $query->when($request->name, function ($q) use ($request) {
+            return $q->where('name', 'LIKE', '%' . $request->name . '%');
+        });
+        $products = $query->latest()->paginate(15);
+        $products->appends($request->all());
         return $this->successResponse(ProductResource::collection($products), 'products retrevied successfully', 200);
     }
 
