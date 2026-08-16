@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Admin\AdminProductController;
 use App\Http\Controllers\Api\Category\CategoryController;
 use App\Http\Controllers\Api\Payment\PaymentController;
 use App\Http\Controllers\Api\Product\ProductController;
+use App\Http\Controllers\Api\User\FavoriteController;
 use App\Http\Controllers\Api\User\UserAuthController;
 use App\Http\Controllers\Api\User\UserPackageController;
 use App\Http\Controllers\Api\User\UserProductController;
@@ -72,6 +73,9 @@ Route::prefix('user')->group(function () {
 
         // unlock product
         Route::post('unlock/{product}', [UserProductController::class, 'unlock']);
+
+        Route::get('favorites', [FavoriteController::class, 'index']);
+        Route::post('favorites/{product}/toggle', [FavoriteController::class, 'toggle']);
     });
 });
 
